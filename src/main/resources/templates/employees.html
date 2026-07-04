@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employees</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#eef2f7}
+nav{height:70px;background:#1f2937;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 40px}
+nav a{color:#fff;text-decoration:none;margin-left:20px}
+.container{max-width:1200px;margin:30px auto;padding:20px}
+.card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 10px 25px rgba(0,0,0,.08);margin-bottom:20px}
+h1{margin-bottom:20px}
+.toolbar{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+input,select,button{padding:10px;border-radius:8px;border:1px solid #ccc}
+button{background:#2563eb;color:#fff;border:none;cursor:pointer}
+button:hover{background:#1d4ed8}
+table{width:100%;border-collapse:collapse}
+th,td{padding:14px;border-bottom:1px solid #eee;text-align:left}
+th{background:#2563eb;color:#fff}
+.actions form{display:inline}
+.delete{background:#dc2626}
+.update{background:#f59e0b}
+.pagination{margin-top:20px;display:flex;justify-content:center;gap:10px}
+.pagination a{padding:8px 14px;background:#2563eb;color:white;text-decoration:none;border-radius:6px}
+</style>
+</head>
+<body>
+
+<nav>
+<div><b>Organization</b></div>
+<div>
+<a th:href="@{/employee/}">About Company</a>
+<a th:href="@{/employee/employees}">Employees</a>
+</div>
+</nav>
+
+<div class="container">
+
+<div class="card">
+<h1>Employees</h1>
+
+<div class="toolbar">
+<form th:action="@{/employee/employees}" method="get">
+<input type="text" name="filter" placeholder="Search by name or position">
+<button type="submit">Search</button>
+</form>
+
+<form th:action="@{/employee/create}" method="post">
+<input type="text" name="fullName" placeholder="Full name" required>
+
+<select name="position">
+<option value="Trainee">Trainee</option>
+<option value="Junior">Junior</option>
+<option value="Middle">Middle</option>
+<option value="Senior">Senior</option>
+<option value="Principal">Principal</option>
+</select>
+
+<input type="date" name="birthday" required>
+
+<button type="submit">Create Employee</button>
+</form>
+</div>
+</div>
+
+<div class="card">
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Full Name</th>
+<th>Position</th>
+<th>Birthday</th>
+<th>Salary</th>
+<th>Created</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody>
+
+<tr th:each="employee : ${employeePage.content}">
+<td th:text="${employee.id}"></td>
+<td th:text="${employee.fullName}"></td>
+<td th:text="${employee.position}"></td>
+<td th:text="${employee.birthday}"></td>
+<td th:text="${employee.salary}"></td>
+<td th:text="${employee.createdAt}"></td>
+<td class="actions">
+
+<form th:action="@{/employee/update}" method="post">
+<input type="hidden" name="id" th:value="${employee.id}">
+<input type="text" name="fullName" th:value="${employee.fullName}">
+<select name="position">
+<option value="Trainee">Trainee</option>
+<option value="Junior">Junior</option>
+<option value="Middle">Middle</option>
+<option value="Senior">Senior</option>
+<option value="Principal">Principal</option>
+</select>
+<input type="date" name="birthday" th:value="${employee.birthday}">
+<button class="update" type="submit">Update</button>
+</form>
+
+<form th:action="@{/employee/delete/{id}(id=${employee.id})}" method="post">
+<button class="delete" type="submit"
+onclick="return confirm('Delete employee?')">Delete</button>
+</form>
+
+</td>
+</tr>
+
+</tbody>
+</table>
+
+<div class="pagination">
+<a th:if="${employeePage.hasPrevious()}"
+th:href="@{/employee/employees(page=${employeePage.number-1},filter=${param.filter})}">Previous</a>
+
+<span style="padding:8px 12px">
+Page <span th:text="${employeePage.number+1}"></span>
+ /
+<span th:text="${employeePage.totalPages}"></span>
+</span>
+
+<a th:if="${employeePage.hasNext()}"
+th:href="@{/employee/employees(page=${employeePage.number+1},filter=${param.filter})}">Next</a>
+</div>
+
+</div>
+
+</div>
+
+</body>
+</html>
